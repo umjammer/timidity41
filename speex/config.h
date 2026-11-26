@@ -1,12 +1,16 @@
 // Microsoft version of 'inline'
+#ifdef _WIN32
 #define inline __inline
+#endif
 
 // Visual Studio support alloca(), but it always align variables to 16-bit
 // boundary, while SSE need 128-bit alignment. So we disable alloca() when
 // SSE is enabled.
 #ifndef _USE_SSE
 #  define USE_ALLOCA
-#  define alloca _alloca
+#  ifdef _WIN32
+#    define alloca _alloca
+#  endif
 #endif
 
 /* Default to floating point */

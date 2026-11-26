@@ -5,13 +5,11 @@ add_library(
     bitset.c
     fft.c
     fft4g.c
-    getaddrinfo.c
     getopt.c
     mblock.c
     memb.c
     net.c
     nkflib.c
-    readdir_win.c
     strtab.c
     support.c
     timer.c
@@ -29,3 +27,10 @@ add_library(
     support.h
     timer.h
 )
+
+if(WIN32)
+    target_sources(utils PRIVATE
+        getaddrinfo.c
+        readdir_win.c
+    )
+endif()

@@ -736,7 +736,7 @@ int stat(const char *filename, struct stat *st)
 #endif /* __MACOS__ */
 #endif /* HAVE_SYS_STAT_H */
 
-#ifndef HAVE_STRLCPY
+#if !defined(HAVE_STRLCPY) && !defined(__APPLE__)
 /*
  * Copyright (c) 1998 Todd C. Miller <Todd.Miller@courtesan.com>
  *
@@ -792,7 +792,7 @@ strlcpy(char *dst, const char *src, size_t siz)
 }
 #endif  /* strlcpy() */
 
-#ifndef HAVE_STRLCAT
+#if !defined(HAVE_STRLCAT) && !defined(__APPLE__)
 /*
  * Copyright (c) 1998 Todd C. Miller <Todd.Miller@courtesan.com>
  *

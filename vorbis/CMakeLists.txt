@@ -74,11 +74,15 @@ add_library(
     lib/modes/setup_44u.h
     lib/modes/setup_8.h
     lib/modes/setup_X.h
-
-    win32/vorbis.def
-    # win32/vorbisenc.def
-    # win32/vorbisfile.def
 )
+
+if(WIN32)
+    target_sources(vorbis PRIVATE
+        win32/vorbis.def
+        # win32/vorbisenc.def
+        # win32/vorbisfile.def
+    )
+endif()
 
 target_link_libraries(vorbis ogg)
 
@@ -87,8 +91,11 @@ add_library(
 
     include/vorbis/vorbisenc.h
     lib/vorbisenc.c
-    win32/vorbisenc.def
 )
+
+if(WIN32)
+    target_sources(vorbisenc PRIVATE win32/vorbisenc.def)
+endif()
 
 target_link_libraries(vorbisenc vorbis)
 
@@ -97,8 +104,11 @@ add_library(
 
     include/vorbis/vorbisfile.h
     lib/vorbisfile.c
-    win32/vorbisfile.def
 )
+
+if(WIN32)
+    target_sources(vorbisfile PRIVATE win32/vorbisfile.def)
+endif()
 
 target_link_libraries(vorbisfile ogg vorbis)
 

@@ -141,7 +141,9 @@ PaStream *stream;
 PaError  err;
 ///r
 PaStreamFlags paStreamFlags;
+#ifdef __W32__
 PaWasapiStreamInfo wasapiStreamInfo;
+#endif
 #else
 PaDeviceID DeviceID;
 const PaDeviceInfo *DeviceInfo;
@@ -735,6 +737,7 @@ static int open_output(void)
 		StreamParameters.sampleFormat = SampleFormat;
 	}
 ///r	
+#ifdef __W32__
 	if(HostApiTypeId == paWASAPI){
 		wasapiStreamInfo.size = sizeof(wasapiStreamInfo);
 		wasapiStreamInfo.hostApiType = paWASAPI;
@@ -754,9 +757,12 @@ static int open_output(void)
 		else
 			conv24_32 = 0;
 	}else{
+#endif
 		StreamParameters.hostApiSpecificStreamInfo = NULL;
 		conv24_32 = 0;
+#ifdef __W32__
 	}
+#endif
 	
 #ifdef USE_TEMP_ENCODE
 	if(conv24_32){			

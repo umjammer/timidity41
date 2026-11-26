@@ -16,7 +16,9 @@
 #else
 #include <strings.h>
 #endif
+#ifdef __W32__
 #include <windows.h>
+#endif
 
 ///r
 #define PA_DEVLIST_MAX 60

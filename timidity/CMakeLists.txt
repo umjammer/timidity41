@@ -116,21 +116,7 @@ add_library(
     version.c
     voice_effect.c
     volumecalc_a.c
-    w32_a.c
-    w32_gogo.c
-    wasapi_a.c
     wave_a.c
-    w32g_ogg_dll.c
-    w32_portaudio_dll.c
-	w32_speex_dll.c
-    w32g_vorbis_dll.c
-    w32g_vorbisenc_dll.c
-    w32g_vorbisfile_dll.c
-    w32g_opus_dll.c
-    w32_libFLAC_dll.c
-    w32_libmpg123_dll.c
-    w32_libOggFLAC_dll.c
-    wdmks_a.c
     wrd_read.c
 
     aenc.h
@@ -172,20 +158,41 @@ add_library(
     sysdep.h
     tables.h
     voice_effect.h
-    w32_a.h
-    w32_gogo.h
-    w32_libFLAC_dll.h
-    w32_libFLAC_dll_g.h
-    w32_libFLAC_dll_i.h
-    w32_libOggFLAC_dll.h
-    w32_libOggFLAC_dll_g.h
-    w32_libOggFLAC_dll_i.h
-	wasapi_a.h
-    wdmks_a.h
+    wrd.h
 
     ../vorbis-tools/vorbiscomment/vcedit.c
     ../vorbis-tools/vorbiscomment/vcedit.h
 )
+
+if(WIN32)
+    target_sources(timidity_common PRIVATE
+        w32_a.c
+        w32_gogo.c
+        wasapi_a.c
+        wdmks_a.c
+        w32g_ogg_dll.c
+        w32_portaudio_dll.c
+        w32_speex_dll.c
+        w32g_vorbis_dll.c
+        w32g_vorbisenc_dll.c
+        w32g_vorbisfile_dll.c
+        w32g_opus_dll.c
+        w32_libFLAC_dll.c
+        w32_libmpg123_dll.c
+        w32_libOggFLAC_dll.c
+
+        w32_a.h
+        w32_gogo.h
+        w32_libFLAC_dll.h
+        w32_libFLAC_dll_g.h
+        w32_libFLAC_dll_i.h
+        w32_libOggFLAC_dll.h
+        w32_libOggFLAC_dll_g.h
+        w32_libOggFLAC_dll_i.h
+        wasapi_a.h
+        wdmks_a.h
+    )
+endif()
 
 set_source_files_properties(version.c PROPERTIES OBJECT_DEPENDS "${PROJECT_BINARY_DIR}/version.h")
 add_dependencies(timidity_common UpdateTim41Version)
@@ -201,6 +208,11 @@ set(
     ws2_32
 )
 
+if(NOT WIN32)
+    set(TIMIDITY_COMMON_LIBS portaudio FLAC ogg vorbis vorbisenc vorbisfile opus speex mpg123)
+    list(REMOVE_ITEM TIMIDITY_INTERFACE_DEPENDENT_SOURCE npipe_a.c)
+endif()
+
 # timidity
 add_executable(
     timidity
@@ -209,9 +221,14 @@ add_executable(
 )
 
 target_compile_definitions(timidity PRIVATE -DIA_NCURSES -DIA_VT100)
-target_link_libraries(timidity interface libarc libunimod utils timidity_common ${TIMIDITY_COMMON_LIBS} pdcurses)
+if(WIN32)
+    target_link_libraries(timidity interface libarc libunimod utils timidity_common ${TIMIDITY_COMMON_LIBS} pdcurses)
+else()
+    target_link_libraries(timidity interface libarc libunimod utils timidity_common ${TIMIDITY_COMMON_LIBS} curses)
+endif()
 install(TARGETS timidity)
 
+if(WIN32)
 # twsynsrv
 add_executable(
     twsynsrv
@@ -246,3 +263,4 @@ target_compile_definitions(twsyng PRIVATE -DIA_WINSYN -DIA_W32G_SYN -D__W32G__ -
 target_link_libraries(twsyng interface_w32gsyn libarc libunimod utils timidity_common ${TIMIDITY_COMMON_LIBS})
 DisableMSManifest(twsyng)
 install(TARGETS twsyng)
+endif()

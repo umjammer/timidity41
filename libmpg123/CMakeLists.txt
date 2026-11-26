@@ -36,8 +36,6 @@ add_library(
     src/libmpg123/synth_s32.c
     src/libmpg123/tabinit.c
 
-    src/libmpg123/msvc.c
-
     src/config.h
     src/intsym.h
     src/compat/compat.h
@@ -76,7 +74,12 @@ add_library(
     src/libmpg123/true.h
 )
 
-target_compile_definitions(mpg123 PRIVATE -DBUILD_MPG123_DLL INTERFACE -DLINK_MPG123_DLL)
-target_link_libraries(mpg123 shlwapi)
+if(WIN32)
+    target_compile_definitions(mpg123 PRIVATE -DBUILD_MPG123_DLL INTERFACE -DLINK_MPG123_DLL)
+endif()
+if(WIN32)
+    target_sources(mpg123 PRIVATE src/libmpg123/msvc.c)
+    target_link_libraries(mpg123 shlwapi)
+endif()
 
 install(TARGETS mpg123)

@@ -9,8 +9,10 @@ add_library(
     src/framing.c
 
     src/crctable.h
-
-    win32/ogg.def
 )
+
+if(WIN32)
+    target_sources(ogg PRIVATE win32/ogg.def)
+endif()
 
 install(TARGETS ogg)

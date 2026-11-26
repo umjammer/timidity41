@@ -1,8 +1,9 @@
 
 add_definitions(
-    -Dpopen=_popen
-    -Dpclose=_pclose
 )
+if(WIN32)
+    add_definitions(-Dpopen=_popen -Dpclose=_pclose)
+endif()
 
 add_library(
     libarc OBJECT

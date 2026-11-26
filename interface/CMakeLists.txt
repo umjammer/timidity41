@@ -118,6 +118,7 @@ add_library(
 
 target_compile_definitions(interface PRIVATE -DIA_NCURSES -DIA_VT100)
 
+if(WIN32)
 # for twsynsrv
 
 add_library(
@@ -155,3 +156,4 @@ add_library(
 
 add_dependencies(interface_w32gsyn UpdateTim41Version twsyn_bridge)
 target_compile_definitions(interface_w32gsyn PRIVATE -DIA_WINSYN -DIA_W32G_SYN -D__W32G__ -DTWSYNG32 -DTWSYNG32INI)
+endif()

@@ -68,6 +68,10 @@ extern void free_vorbisenc_dll(void);
 #include <winnls.h>
 #endif
 
+#ifndef _countof
+#define _countof(a) (sizeof(a) / sizeof((a)[0]))
+#endif
+
 #include <vorbis/vorbisenc.h>
 #include "../vorbis-tools/vorbiscomment/vcedit.h"
 

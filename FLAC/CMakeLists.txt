@@ -69,10 +69,14 @@ add_library(
     src/stream_encoder_framing.c
     src/window.c
 
-    src/share/win_utf8_io/win_utf8_io.c
-
     # src/version.rc
 )
+
+if(WIN32)
+    target_sources(FLAC PRIVATE
+        src/share/win_utf8_io/win_utf8_io.c
+    )
+endif()
 
 target_include_directories(FLAC PRIVATE src)
 
@@ -86,7 +90,7 @@ target_compile_definitions(
         PACKAGE_VERSION="1.5.0"
 )
 
-if(MINGW)
+if(NOT MSVC)
     target_compile_definitions(
         FLAC
 
@@ -102,7 +106,7 @@ else()
     target_compile_definitions(FLAC PRIVATE ENABLE_64_BIT_WORDS=0)
 endif()
 
-if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE"))
+if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE") AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|AMD64|i[3-6]86)$")
     target_sources(
         FLAC
         PRIVATE

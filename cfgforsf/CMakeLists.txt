@@ -50,5 +50,13 @@ add_executable(
     ../timidity/sndfont.c
 )
 
-target_link_libraries(cfgforsf timidity_cfgforsf libarc utils ws2_32)
+if(NOT WIN32)
+    target_sources(timidity_cfgforsf PRIVATE ../interface/dumb_c.c)
+endif()
+
+if(WIN32)
+    target_link_libraries(cfgforsf timidity_cfgforsf libarc utils ws2_32)
+else()
+    target_link_libraries(cfgforsf timidity_cfgforsf libarc utils)
+endif()
 install(TARGETS cfgforsf)

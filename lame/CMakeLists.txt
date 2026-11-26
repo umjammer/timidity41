@@ -13,7 +13,7 @@ add_definitions(
     -DHAVE_MEMCPY
 )
 
-if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE"))
+if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE") AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|AMD64|i[3-6]86)$")
     add_definitions(
         -DHAVE_XMMINTRIN_H
     )
@@ -25,9 +25,6 @@ add_library(
     lame_enc SHARED
 
     config.h
-
-    Dll/BladeMP3EncDLL.c
-    Dll/BladeMP3EncDLL.h
 
     include/lame.h
 
@@ -74,10 +71,16 @@ add_library(
     libmp3lame/version.h
     libmp3lame/vector/lame_intrin.h
     libmp3lame/vector/xmm_quantize_sub.c
-
-    Dll/BladeMP3EncDLL.def
-    libmp3lame/lame.rc
 )
+
+if(WIN32)
+    target_sources(lame_enc PRIVATE
+        Dll/BladeMP3EncDLL.c
+        Dll/BladeMP3EncDLL.h
+        Dll/BladeMP3EncDLL.def
+        libmp3lame/lame.rc
+    )
+endif()
 
 set_target_properties(lame_enc PROPERTIES PREFIX "")
 

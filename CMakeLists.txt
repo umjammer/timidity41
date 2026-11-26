@@ -61,7 +61,6 @@ include_directories("${CMAKE_CURRENT_BINARY_DIR}")
 # base definitions
 add_definitions(
 # TiMidity++ common
-    -DWIN32
     -DRETSIGTYPE=void
     -DSTDC_HEADERS
     -DHAVE_GETCWD
@@ -76,48 +75,79 @@ add_definitions(
     -DHAVE_VSNPRINTF
     -DHAVE_ERRNO_H
     -DHAVE_LIMITS_H
-    -DHAVE_MALLOC_H
     -DHAVE_STDLIB_H
 	-DHAVE_SYS_STAT_H
     -DHAVE_SYS_TYPES_H
     -DHAVE_FCNTL_H
-    -DHAVE_MMSYSTEM_H
     -DENABLE_SHERRY
     -DENABLE_THREAD
-    -DSUPPORT_SOUNDSPEC
-    -DANOTHER_MAIN
-    -D__W32__
-    -D__W32READDIR__
+)
+
+if(WIN32)
+    add_definitions(
+# TiMidity++ common
+        -DWIN32
+        -DHAVE_MALLOC_H
+        -DHAVE_MMSYSTEM_H
+        -D__W32__
+        -D__W32READDIR__
 	-DUSE_TWSYN_BRIDGE
 	-DTIMW32G_USE_NEW_CONSOLE
+	-DANOTHER_MAIN
+	-DSUPPORT_SOUNDSPEC
 
 # TiMidity++ audio
-    -DAU_W32
+        -DAU_W32
 
 # network
-    -DWINSOCK
-    -DHAVE_SOCKET
-    -DSUPPORT_SOCKET
+        -DWINSOCK
+        -DHAVE_SOCKET
+        -DSUPPORT_SOCKET
 
 # pdcurses
-    -DPDC_DLL_BUILD
+        -DPDC_DLL_BUILD
 
 # Windows
-    -DWIN32_LEAN_AND_MEAN
-    -DWINVER=0x0A00
-    -D_WIN32_WINNT=0x0A00
+        -DWIN32_LEAN_AND_MEAN
+        -DWINVER=0x0A00
+        -D_WIN32_WINNT=0x0A00
 
 # MSVCRT
-    -D_CRT_SECURE_NO_WARNINGS
-    -D_CRT_NONSTDC_NO_DEPRECATE
-)
+        -D_CRT_SECURE_NO_WARNINGS
+        -D_CRT_NONSTDC_NO_DEPRECATE
+    )
+else()
+    add_definitions(
+# POSIX
+        -DHAVE_UNISTD_H
+        -DHAVE_GETOPT_H
+        -DHAVE_SYS_WAIT_H
+        -DHAVE_SYS_IOCTL_H
+        -DHAVE_SYS_MMAN_H
+        -DHAVE_SYS_PARAM_H
+        -DHAVE_SYS_SELECT_H
+        -DHAVE_SYS_SOCKET_H
+        -DHAVE_NETINET_IN_H
+        -DHAVE_ARPA_INET_H
+        -DHAVE_NETDB_H
+        -DHAVE_DIRENT_H
+        -DHAVE_STRING_H
+        -DHAVE_GETTIMEOFDAY
+        -DHAVE_SYS_TIME_H
+        -DHAVE_SYS_TYPES_H
+        -DHAVE_SYS_STAT_H
+        -DHAVE_OPEN_MEMSTREAM
+        -DHAVE_MMAP
+        -DHAVE_SOCKET
+        -DSUPPORT_SOCKET
+    )
+endif()
 
 set(
 	TIMIDITY_FE_DEFINITIONS
 
 # TiMidity++ common
     -DHAVE_LIBVORBIS
-    -DHAVE_LIBGOGO
     -DHAVE_LIBMPG123
     -DENABLE_SFZ
 	-DENABLE_DLS
@@ -125,29 +155,12 @@ set(
     -DSNDFNT_INITFILE_NAME="soundfont.ini"
 
 # TiMidity++ audio
-    -DAU_WASAPI
-    -DAU_WDMKS
     -DAU_OPUS
-    -DAU_OPUS_DLL
     -DAU_SPEEX
-	-DAU_SPEEX_DLL
-    -DAU_LAME
-    -DAU_GOGO
-    -DAU_GOGO_DLL
     -DAU_VORBIS
-    -DAU_VORBIS_DLL
-    # -DVORBIS_DLL_INCLUDE_VORBISENC
-    # -DVORBIS_DLL_INCLUDE_VORBISFILE
     -DAU_FLAC
-    -DAU_FLAC_DLL
-    -DAU_OGGFLAC
-    -DAU_PORTAUDIO
-    -DAU_PORTAUDIO_DLL
     -DPORTAUDIO_V19
     -DPORTAUDIO_V19_6
-    -DVST_LOADER_ENABLE
-    -DVSTWRAP_EXT
-    -DAU_NPIPE
     -DAU_LIST
     -DAU_WRITE_MIDI
     -DAU_MODMIDI
@@ -158,12 +171,40 @@ set(
     -DFLAC__NO_DLL
 )
 
+if(WIN32)
+    set(TIMIDITY_FE_DEFINITIONS ${TIMIDITY_FE_DEFINITIONS}
+        -DHAVE_LIBGOGO
+        -DAU_LAME
+        -DAU_WASAPI
+        -DAU_WDMKS
+        -DAU_OPUS_DLL
+        -DAU_SPEEX_DLL
+        -DAU_GOGO
+        -DAU_GOGO_DLL
+        -DAU_VORBIS_DLL
+        # -DVORBIS_DLL_INCLUDE_VORBISENC
+        # -DVORBIS_DLL_INCLUDE_VORBISFILE
+        -DAU_FLAC_DLL
+        -DAU_OGGFLAC
+        -DAU_PORTAUDIO
+        -DAU_PORTAUDIO_DLL
+        -DVST_LOADER_ENABLE
+        -DVSTWRAP_EXT
+        -DAU_NPIPE
+    )
+else()
+    set(TIMIDITY_FE_DEFINITIONS ${TIMIDITY_FE_DEFINITIONS}
+        -DAU_PORTAUDIO
+    )
+endif()
+
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
     add_definitions(-DVST_LIBRARY_NAME="timvstwrap_x64.dll")
 else()
     add_definitions(-DVST_LIBRARY_NAME="timvstwrap.dll")
 endif()
 
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|AMD64|i[3-6]86)$")
 if("${TIM41_X86_SIMD_LEVEL}" STREQUAL "AVX512")
     add_definitions(-DUSE_AVX512)
 elseif("${TIM41_X86_SIMD_LEVEL}" STREQUAL "AVX2")
@@ -174,6 +215,7 @@ elseif("${TIM41_X86_SIMD_LEVEL}" STREQUAL "SSE42")
     add_definitions(-DUSE_SSE42)
 elseif("${TIM41_X86_SIMD_LEVEL}" STREQUAL "SSE2")
     add_definitions(-DUSE_SSE2)
+endif()
 endif()
 
 if(MSVC)
@@ -284,13 +326,16 @@ if(MSVC)
         -DSTDOUT_FILENO=1
     )
 else()
-    add_compile_definitions(_FORTIFY_SOURCE=2)
+    if(NOT APPLE)
+        add_compile_definitions(_FORTIFY_SOURCE=2)
+    endif()
     add_compile_options(-Wall -Wextra -Wno-missing-braces -ffast-math -fstack-protector-strong)
 
-    if("${TIM41_GCC_WITH_LIBICONV}")
+    if("${TIM41_GCC_WITH_LIBICONV}" AND NOT APPLE)
         add_compile_options(-finput-charset=cp932 -fexec-charset=cp932)
     endif()
 
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|AMD64|i[3-6]86)$")
     if("${TIM41_X86_SIMD_LEVEL}" STREQUAL "AVX512")
         add_compile_options(-march=skylake-avx512 -mtune=znver4)
     elseif("${TIM41_X86_SIMD_LEVEL}" STREQUAL "AVX2")
@@ -301,6 +346,7 @@ else()
         add_compile_options(-march=nehalem -mtune=silvermont)
     elseif("${TIM41_X86_SIMD_LEVEL}" STREQUAL "SSE2")
         add_compile_options(-msse2)
+    endif()
     endif()
 
     string(APPEND CMAKE_CXX_FLAGS " -std=c++17")
@@ -323,10 +369,12 @@ else()
         string(APPEND CMAKE_SHARED_LINKER_FLAGS_RELEASE " -flto")
     endif()
 
-    string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--stack,16777216")
-    string(APPEND CMAKE_EXE_LINKER_FLAGS_RELEASE " -s")
-    string(APPEND CMAKE_SHARED_LINKER_FLAGS_RELEASE " -s")
-    string(PREPEND CMAKE_RC_FLAGS "-O coff ")
+    if(WIN32)
+        string(APPEND CMAKE_EXE_LINKER_FLAGS " -Wl,--stack,16777216")
+        string(APPEND CMAKE_EXE_LINKER_FLAGS_RELEASE " -s")
+        string(APPEND CMAKE_SHARED_LINKER_FLAGS_RELEASE " -s")
+        string(PREPEND CMAKE_RC_FLAGS "-O coff ")
+    endif()
 endif()
 
 function(DisableMSManifest targetName)
@@ -364,9 +412,11 @@ add_subdirectory(lame)
 add_subdirectory(libmpg123)
 add_subdirectory(ogg)
 add_subdirectory(opus)
-add_subdirectory(pdcurses)
+if(WIN32)
+    add_subdirectory(pdcurses)
+    add_subdirectory(portmidi)
+endif()
 add_subdirectory(portaudio)
-add_subdirectory(portmidi)
 add_subdirectory(speex)
 add_subdirectory(vorbis)
 
@@ -374,9 +424,13 @@ add_subdirectory(cfgforsf)
 add_subdirectory(interface)
 add_subdirectory(libarc)
 add_subdirectory(libunimod)
-add_subdirectory(sf_view_gui)
+if(WIN32)
+    add_subdirectory(sf_view_gui)
+endif()
 add_subdirectory(timidity)
-add_subdirectory(twsyn_bridge)
+if(WIN32)
+    add_subdirectory(twsyn_bridge)
+endif()
 add_subdirectory(utils)
 
 install(FILES gpl-2.0.txt lgpl-2.0.txt lgpl-2.1.txt tim41-readme.txt DESTINATION .)

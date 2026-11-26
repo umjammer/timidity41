@@ -1,5 +1,7 @@
+#ifdef _WIN32
 #define strcasecmp _strcmpi
 #define strncasecmp _strnicmp
+#endif
 
 #define HAVE_STRERROR 1
 #define HAVE_SYS_TYPES_H 1
@@ -11,10 +13,12 @@
 #define HAVE_INTTYPES_H
 #define HAVE_STRING_H
 
+#ifdef _WIN32
 #ifdef _M_ARM
 #define ASMALIGN_ARMASM 1
 #else
 #define ASMALIGN_BALIGN 1
+#endif
 #endif
 
 
@@ -33,6 +37,7 @@
 
 #define REAL_IS_FLOAT
 
+#ifdef _WIN32
 #define inline __inline
 
 /* we are on win32 */
@@ -40,3 +45,7 @@
 
 /* use the unicode support within libmpg123 */
 #define WANT_WIN32_UNICODE
+#else
+#define HAVE_DIRENT_H
+#define HAVE_SYS_STAT_H
+#endif

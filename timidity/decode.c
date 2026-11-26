@@ -481,7 +481,7 @@ SampleDecodeResult decode_flac(struct timidity_file *tf)
 		return sdr;
 	}
 
-	FLAC__stream_decoder_set_md5_checking(decoder, TRUE);
+	FLAC__stream_decoder_set_md5_checking(decoder, 1);
 
 	FLACDecodeContext context = {tf, &sdr};
 
@@ -543,7 +543,9 @@ SampleDecodeResult decode_flac(struct timidity_file *tf)
 
 #include <mpg123.h>
 
+#ifdef __W32__
 int load_mpg123_dll(void);
+#endif
 
 static ssize_t mp3_read_callback(void *handle, void *buf, size_t count)
 {
@@ -562,10 +564,12 @@ SampleDecodeResult decode_mp3(struct timidity_file *tf)
 	ctl->cmsg(CMSG_INFO, VERB_DEBUG, "decoding mp3 file...");
 	SampleDecodeResult sdr = {.data[0] = DummySampleData,.data[1] = DummySampleData,.data_type = SAMPLE_TYPE_INT16};
 
+#ifdef __W32__
 	if (load_mpg123_dll() != 0) {
 		ctl->cmsg(CMSG_ERROR, VERB_NORMAL, "unable to load libmpg123.dll");
 		return sdr;
 	}
+#endif
 
 	if (mpg123_init() != MPG123_OK) {
 		ctl->cmsg(CMSG_ERROR, VERB_NORMAL, "mpg123_init() failed");

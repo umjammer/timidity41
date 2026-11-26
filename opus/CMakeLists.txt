@@ -14,7 +14,7 @@ add_definitions(
     -DDLL_EXPORT
 )
 
-if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE"))
+if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE") AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|AMD64|i[3-6]86)$")
     add_definitions(
         -DOPUS_X86_MAY_HAVE_SSE
         -DOPUS_X86_MAY_HAVE_SSE2
@@ -254,7 +254,7 @@ add_library(
     silk/float/wrappers_FLP.c
 )
 
-if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE"))
+if(NOT ("${TIM41_X86_SIMD_LEVEL}" STREQUAL "NONE") AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86|AMD64|i[3-6]86)$")
     target_sources(
         opus
         PRIVATE

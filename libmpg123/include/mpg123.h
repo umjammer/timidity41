@@ -7,12 +7,14 @@
 #ifndef MPG123_MSVC_H
 #define MPG123_MSVC_H
 
+#ifdef _MSC_VER
 #include <tchar.h>
+#endif
 #include <stdlib.h>
 #include <sys/types.h>
 
 // Needed for Visual Studio versions before VS 2010.
-#if (_MSC_VER < 1600)
+#if defined(_MSC_VER) && (_MSC_VER < 1600)
 typedef __int32 int32_t;
 typedef unsigned __int32 uint32_t;
 #define PRIiMAX "I64i"
@@ -33,10 +35,12 @@ typedef __int64 intmax_t;
 extern "C" {
 #endif
 
+#ifdef _WIN32
 	// Wrapper around mpg123_open that supports path names with unicode
 	// characters
 	MPG123_EXPORT int mpg123_topen(mpg123_handle *fr, const _TCHAR *path);
 	MPG123_EXPORT int mpg123_tclose(mpg123_handle *fr);
+#endif
 
 #ifdef __cplusplus
 }
