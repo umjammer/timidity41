@@ -57,9 +57,9 @@
 #endif /* __W32__ */
 #include <portaudio.h>
 #ifdef PORTAUDIO_V19
-#include <pa_asio.h>
 ///r
 #ifdef __W32__
+#include <pa_asio.h>
 #include <pa_win_ds.h>
 #include <pa_win_wasapi.h>
 #include <pa_win_waveformat.h>

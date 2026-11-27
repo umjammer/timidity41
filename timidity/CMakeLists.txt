@@ -209,7 +209,7 @@ set(
 )
 
 if(NOT WIN32)
-    set(TIMIDITY_COMMON_LIBS portaudio FLAC ogg vorbis vorbisenc vorbisfile opus speex mpg123)
+    set(TIMIDITY_COMMON_LIBS PkgConfig::TIM41_DEPS)
     list(REMOVE_ITEM TIMIDITY_INTERFACE_DEPENDENT_SOURCE npipe_a.c)
 endif()
 
@@ -227,6 +227,25 @@ else()
     target_link_libraries(timidity interface libarc libunimod utils timidity_common ${TIMIDITY_COMMON_LIBS} curses)
 endif()
 install(TARGETS timidity)
+
+if(NOT WIN32)
+# libtimidity41 : embeddable synthesizer library (see tim41_api.h)
+add_library(
+    timidity41 SHARED
+
+    ${TIMIDITY_INTERFACE_DEPENDENT_SOURCE}
+    tim41_api.c
+    tim41_api.h
+)
+
+target_compile_definitions(timidity41 PRIVATE -DANOTHER_MAIN)
+target_link_libraries(timidity41 PRIVATE interface libarc libunimod utils timidity_common ${TIMIDITY_COMMON_LIBS} curses pthread)
+set_target_properties(timidity41 PROPERTIES
+    PUBLIC_HEADER tim41_api.h
+    INSTALL_NAME_DIR "@rpath"
+)
+install(TARGETS timidity41 LIBRARY DESTINATION lib PUBLIC_HEADER DESTINATION include)
+endif()
 
 if(WIN32)
 # twsynsrv

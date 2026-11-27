@@ -384,6 +384,7 @@ function(DisableMSManifest targetName)
     endif()
 endfunction()
 
+if(WIN32)
 include_directories(
     "."
     FLAC/include
@@ -412,13 +413,38 @@ add_subdirectory(lame)
 add_subdirectory(libmpg123)
 add_subdirectory(ogg)
 add_subdirectory(opus)
-if(WIN32)
-    add_subdirectory(pdcurses)
-    add_subdirectory(portmidi)
-endif()
+add_subdirectory(pdcurses)
+add_subdirectory(portmidi)
 add_subdirectory(portaudio)
 add_subdirectory(speex)
 add_subdirectory(vorbis)
+else()
+# use system (homebrew etc.) libraries instead of bundled ones
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TIM41_DEPS REQUIRED IMPORTED_TARGET
+    flac ogg vorbis vorbisenc vorbisfile opus speex libmpg123 portaudio-2.0)
+
+# some sources include <opus/opus.h>, so add the parent of each include dir too
+set(TIM41_DEPS_PARENT_INCLUDE_DIRS)
+foreach(dir ${TIM41_DEPS_INCLUDE_DIRS})
+    get_filename_component(parent "${dir}" DIRECTORY)
+    list(APPEND TIM41_DEPS_PARENT_INCLUDE_DIRS "${parent}")
+endforeach()
+
+include_directories(
+    "."
+    interface
+    libarc
+    libunimod
+    timidity
+    utils
+    vorbis-tools/include
+    ${TIM41_DEPS_INCLUDE_DIRS}
+    ${TIM41_DEPS_PARENT_INCLUDE_DIRS}
+)
+
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
 
 add_subdirectory(cfgforsf)
 add_subdirectory(interface)

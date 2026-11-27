@@ -1,6 +1,6 @@
 .vs/
 .vscode/
-build/
+build*/
 inst/
 tools/private/
 CMakeSettings.json
